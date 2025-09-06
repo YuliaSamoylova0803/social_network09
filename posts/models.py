@@ -1,4 +1,6 @@
 from django.db import models
+from rest_framework.exceptions import ValidationError
+
 from users.models import User
 
 
@@ -23,3 +25,10 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.author} on {self.post}"
+
+    def clean(self):
+        from .validators import validate_forbidden_words
+        validate_forbidden_words(self.title)
+
+        if self.author.age < 18:
+            raise ValidationError("Автор должен быть старше 18 лет")
